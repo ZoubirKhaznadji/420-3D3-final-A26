@@ -15,22 +15,45 @@
 from abc import ABC, abstractmethod
 
 
-_ventes = []   # chaque vente : {"employe": str, "montant": float, "categorie": str}
+# ============================================================
+# Registre des ventes (Patron Singleton)
+# ============================================================
 
+class RegistreVentes:
+    _instance = None
 
-def enregistrer_vente(employe_nom: str, montant: float, categorie: str) -> None:
-    _ventes.append({"employe": employe_nom, "montant": montant, "categorie": categorie})
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+            cls._instance._ventes = []
+        return cls._instance
 
+    def enregistrer(self, employe_nom: str, montant: float, categorie: str) -> None:
+        self._ventes.append({"employe": employe_nom, "montant": montant, "categorie": categorie})
 
-def total_par_categorie() -> dict:
-    totaux = {}
-    for v in _ventes:
-        totaux[v["categorie"]] = totaux.get(v["categorie"], 0.0) + v["montant"]
-    return totaux
+    def total_par_categorie(self) -> dict:
+        totaux = {}
+        for v in self._ventes:
+            totaux[v["categorie"]] = totaux.get(v["categorie"], 0.0) + v["montant"]
+        return totaux
 
+    def historique(self) -> list:
+        return list(self._ventes)
 
-def historique() -> list:
-    return list(_ventes)
+    def ventes_par_employe(self, employe_nom: str) -> float:
+        total = 0.0
+        for v in self._ventes:
+            if v["employe"] == employe_nom:
+                total += v["montant"]
+        return total
+
+    def transactions_par_employe(self, employe_nom: str) -> int:
+        count = 0
+        for v in self._ventes:
+            if v["employe"] == employe_nom:
+                count += 1
+        return count
+
 
 
 # ============================================================
